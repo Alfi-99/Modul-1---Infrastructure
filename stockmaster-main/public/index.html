@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StockMaster — Inventory Management</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.10.1/dist/full.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    .nav-active { @apply bg-primary text-primary-content; }
+  </style>
+</head>
+<body class="bg-base-200 min-h-screen">
+
+  <!-- Alert bar -->
+  <div id="alertBar" class="fixed top-4 right-4 z-50 w-80 space-y-2"></div>
+
+  <!-- LOGIN PAGE -->
+  <div id="loginPage" class="hero min-h-screen bg-gradient-to-br from-primary to-secondary">
+    <div class="hero-content flex-col w-full max-w-md">
+      <div class="text-center text-white mb-4">
+        <i class="fas fa-boxes text-5xl mb-3"></i>
+        <h1 class="text-4xl font-bold">StockMaster</h1>
+        <p class="opacity-80 mt-1">Inventory Management System</p>
+      </div>
+      <div class="card w-full shadow-2xl bg-base-100">
+        <div class="card-body gap-4">
+          <h2 class="card-title text-2xl justify-center">Sign In</h2>
+          <div class="form-control">
+            <label class="label"><span class="label-text font-semibold">Username</span></label>
+            <input id="username" type="text" placeholder="admin" class="input input-bordered input-primary w-full" />
+          </div>
+          <div class="form-control">
+            <label class="label"><span class="label-text font-semibold">Password</span></label>
+            <input id="password" type="password" placeholder="••••••••" class="input input-bordered input-primary w-full" />
+          </div>
+          <button onclick="login()" id="loginBtn" class="btn btn-primary w-full mt-2">
+            <i class="fas fa-sign-in-alt mr-2"></i> Login
+          </button>
+          <div id="loginError" class="alert alert-error text-sm py-2 hidden">
+            <i class="fas fa-exclamation-circle"></i>
+            <span id="loginErrorMsg"></span>
+          </div>
+          <p class="text-center text-xs text-base-content/40">
+            Default: <code class="bg-base-200 px-1 rounded">admin</code> / <code class="bg-base-200 px-1 rounded">Admin123!</code>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="mainApp" class="hidden">
+    <div class="drawer lg:drawer-open">
+      <input id="drawerToggle" type="checkbox" class="drawer-toggle">
+
+      <!-- Content -->
+      <div class="drawer-content flex flex-col min-h-screen">
+
+        <!-- Navbar -->
+        <div class="navbar bg-base-100 shadow-sm sticky top-0 z-30 px-4 gap-2">
+          <label for="drawerToggle" class="btn btn-ghost btn-square lg:hidden">
+            <i class="fas fa-bars"></i>
+          </label>
+          <span id="pageTitle" class="flex-1 text-xl font-bold">Dashboard</span>
+          <div id="systemStatus" class="text-sm hidden md:flex items-center gap-1">
+            <span class="loading loading-spinner loading-xs"></span> Checking...
+          </div>
+          <button onclick="refreshData()" class="btn btn-ghost btn-sm btn-square" title="Refresh">
+            <i class="fas fa-sync-alt"></i>
+          </button>
+          <div class="dropdown dropdown-end">
+            <div tabindex="0" class="btn btn-ghost btn-circle avatar placeholder">
+              <div class="bg-primary text-primary-content w-9 rounded-full flex items-center justify-center">
+                <span id="userInitial" class="text-sm font-bold">A</span>
+              </div>
+            </div>
+            <ul tabindex="0" class="menu dropdown-content mt-3 z-50 p-2 shadow-lg bg-base-100 rounded-box w-48">
+              <li class="menu-title"><span id="userName">Admin</span></li>
+              <li><a onclick="logout()"><i class="fas fa-sign-out-alt mr-2"></i>Logout</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Page content -->
+        <main class="flex-1 p-4 md:p-6">
+          <div id="contentArea">
+            <div class="flex justify-center items-center h-64">
+              <span class="loading loading-spinner loading-lg text-primary"></span>
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="drawer-side z-40">
+        <label for="drawerToggle" class="drawer-overlay"></label>
+        <aside class="w-64 min-h-full bg-base-100 border-r border-base-200 flex flex-col">
+
+          <!-- Brand -->
+          <div class="px-5 py-4 bg-primary text-primary-content">
+            <div class="flex items-center gap-3">
+              <i class="fas fa-boxes text-2xl"></i>
+              <div>
+                <div class="font-bold text-lg leading-tight">StockMaster</div>
+                <div class="text-xs opacity-75">Inventory Management</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Navigation -->
+          <ul class="menu menu-md px-3 py-4 flex-1 gap-0.5">
+            <li class="menu-title">Main</li>
+            <li><a id="nav-dashboard" onclick="setNav('dashboard'); showDashboard()">
+              <i class="fas fa-tachometer-alt w-4"></i> Dashboard
+            </a></li>
+            <li><a id="nav-products" onclick="setNav('products'); showProducts()">
+              <i class="fas fa-box w-4"></i> Products
+            </a></li>
+            <li><a id="nav-stock" onclick="setNav('stock'); showStock()">
+              <i class="fas fa-exchange-alt w-4"></i> Stock
+            </a></li>
+
+            <li class="menu-title mt-1">Management</li>
+            <li><a id="nav-categories" onclick="setNav('categories'); showCategories()">
+              <i class="fas fa-tags w-4"></i> Categories
+            </a></li>
+            <li><a id="nav-suppliers" onclick="setNav('suppliers'); showSuppliers()">
+              <i class="fas fa-truck w-4"></i> Suppliers
+            </a></li>
+            <li><a id="nav-orders" onclick="setNav('orders'); showPurchaseOrders()">
+              <i class="fas fa-clipboard-list w-4"></i> Purchase Orders
+            </a></li>
+
+            <li class="menu-title mt-1">System</li>
+            <li><a id="nav-reports" onclick="setNav('reports'); showReports()">
+              <i class="fas fa-chart-bar w-4"></i> Reports
+            </a></li>
+            <li><a id="nav-users" onclick="setNav('users'); showUsers()">
+              <i class="fas fa-users w-4"></i> Users
+            </a></li>
+          </ul>
+
+          <div class="px-4 py-3 border-t border-base-200 text-xs text-center text-base-content/30">
+            RetailCorp © 2026
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
